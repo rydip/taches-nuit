@@ -1,0 +1,47 @@
+# Copie déployée dans rydip/taches-nuit/.github/workflows/complement.yml.
+# Le détail du relevé reste dans le dépôt privé ; ce fichier n'en porte que l'appel, et son
+# journal ne montre que l'issue de chaque étape. Ni cache ni fichier joint : ils seraient publics.
+name: complement
+
+on:
+  schedule:
+    # 0 h 40 au Maroc (GMT depuis le 20 septembre 2026).
+    - cron: '40 0 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  actions: write
+
+# Un seul run à la fois. Ne pas annuler en cours.
+concurrency:
+  group: complement
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ secrets.DEPOT }}
+          token: ${{ secrets.JETON }}
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -q "pandas>=2.0" "numpy" "python-dotenv>=1.0" "supabase>=2.0" "curl_cffi>=0.15.0" > /dev/null
+      - name: run
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: bash outils/parapharmacies.sh
+
+      # Réactive l'horaire : GitHub l'éteint sur un dépôt public resté inactif.
+      - name: garder
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/complement.yml/enable" > /dev/null
