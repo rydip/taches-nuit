@@ -7,7 +7,12 @@ on:
   schedule:
     # 0 h 40 au Maroc (GMT depuis le 20 septembre 2026).
     - cron: '40 0 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      partie:
+        description: étape seule
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -37,6 +42,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          PARTIE: ${{ inputs.partie }}
         run: bash outils/parapharmacies.sh
 
       # Réactive l'horaire : GitHub l'éteint sur un dépôt public resté inactif.
