@@ -41,7 +41,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           FORCER: ${{ github.event_name == 'workflow_dispatch' && inputs.forcer }}
-        run: python .github/garde_nuit.py --workflow taches.yml --jobs run marjane
+        # Job marjane arrêté le 30 décembre 2026 (décision d'Anass) : la garde ne le nomme plus,
+        # il est donc toujours sauté. Pour le remettre : --jobs run marjane, ici et au bilan.
+        run: python .github/garde_nuit.py --workflow taches.yml --jobs run
 
   run:
     needs: garde
@@ -117,6 +119,7 @@ jobs:
   # téléphone laissé à la maison (Maroc) et celui d'Anass en voyage (autre pays).
   # L'étape « sortie par le telephone » essaie chaque sortie en ligne et retient la
   # première qui passe par le Maroc. Voir docs/RECAP_sortie_maroc_voyage_19oct.md.
+  # Arrêté le 30 décembre 2026 : jamais lancé tant que la garde ne nomme pas « marjane ».
   marjane:
     needs: garde
     if: needs.garde.outputs.marjane == 'true'
@@ -334,4 +337,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NEEDS: ${{ toJSON(needs) }}
-        run: python .github/garde_nuit.py --workflow taches.yml --jobs run marjane --bilan
+        run: python .github/garde_nuit.py --workflow taches.yml --jobs run --bilan
